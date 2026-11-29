@@ -599,8 +599,8 @@ async function lade() {
   const vr = await fetch("reisen.json").then((r) => (r.ok ? r.json() : null)).catch(() => null);
   for (const r of vr?.reisen || []) {
     if (reisen.some((x) => x.id === r.id) || JSON.parse(localStorage.getItem("geloescht") || "{}")["reisen:" + r.id]) continue;
-    await DB.put("reisen", { ...r });
-    if (r.land && r.von > new Date().toISOString().slice(0, 10) && !statusMap()[r.land]) { await DB.put("laender", { code: r.land, status: "wunsch" }); laenderDaten = await DB.all("laender"); }
+    const { wunschLaender, ...rec } = r; await DB.put("reisen", rec);
+    for (const c of wunschLaender || [r.land]) if (c && r.von > new Date().toISOString().slice(0, 10) && !statusMap()[c]) { await DB.put("laender", { code: c, status: "wunsch" }); laenderDaten = await DB.all("laender"); }
   }
   await lade();
   await raeumeFotoOrteAuf();

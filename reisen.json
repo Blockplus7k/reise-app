@@ -4,6 +4,9 @@
    "id": "vault:Antarktis 2028",
    "titel": "Antarktis 2028",
    "land": "AQ",
+   "wunschLaender": [
+    "AQ"
+   ],
    "von": "2028-02-12",
    "bis": "2028-02-27",
    "notiz": "",
@@ -79,6 +82,66 @@
      "orte": [
       "vault:Hafen Ushuaia"
      ]
+    }
+   ]
+  },
+  {
+   "id": "vault:Georgien Armenien 2027",
+   "titel": "Georgien Armenien 2027",
+   "land": "GE",
+   "wunschLaender": [
+    "GE",
+    "AM"
+   ],
+   "von": "2027-05-05",
+   "bis": "2027-05-15",
+   "notiz": "",
+   "fragen": {},
+   "sterne": 0,
+   "tage": [
+    {
+     "datum": "2027-05-05",
+     "orte": []
+    },
+    {
+     "datum": "2027-05-06",
+     "orte": []
+    },
+    {
+     "datum": "2027-05-07",
+     "orte": []
+    },
+    {
+     "datum": "2027-05-08",
+     "orte": []
+    },
+    {
+     "datum": "2027-05-09",
+     "orte": []
+    },
+    {
+     "datum": "2027-05-10",
+     "orte": []
+    },
+    {
+     "datum": "2027-05-11",
+     "orte": []
+    },
+    {
+     "datum": "2027-05-12",
+     "orte": []
+    },
+    {
+     "datum": "2027-05-13",
+     "orte": []
+    },
+    {
+     "datum": "2027-05-14",
+     "orte": []
+    },
+    {
+     "datum": "2027-05-15",
+     "orte": []
     }
    ]
   }
