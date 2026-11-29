@@ -89,7 +89,7 @@ async function reiseMenue(id) {
   const fs = reiseFotoCache[id] || reiseFotos(r, await DB.all("fotos"));
   const gruppen = fotoGruppen(fs), ohne = fs.filter((f) => f.lat == null).length;
   oeffneSheet(`<div class="sheet-head"><h2>📁 ${esc(r.titel)}</h2><button class="x" onclick="schliesseSheet()">✕</button></div>
-    <p class="meta">${r.land ? flagge(r.land) + " " + esc(landName(r.land)) + " · " : ""}${esc(r.von || "")} – ${esc(r.bis || "")}</p>
+    <p class="meta">${r.land ? flagge(r.land) + " " + esc(landName(r.land)) + " · " : ""}${esc(zeitraum(r))}</p>
     <div class="wahlknoepfe">
       <button onclick="zeigeOrdner('${id}')"><span>🖼️</span><b>Alle Fotos</b><small>${fs.length} Fotos</small></button>
       <button onclick="zeigeReiseOrte('${id}')" ${gruppen.length ? "" : "disabled"}><span>📍</span><b>Nach Orten</b><small>${gruppen.length} Orte auf der Karte${ohne ? ` · ${ohne} ohne Standort` : ""}</small></button>
@@ -164,7 +164,7 @@ async function zeigeOrdner(id) {
   document.querySelector(`.leiste li[data-r="${id}"]`)?.classList.add("aktiv");
   const html = fs.map((f) => { const u = URL.createObjectURL(f.thumb); urls.push(u); return `<img src="${u}" data-f="${f.id}" alt="">`; }).join("");
   oeffneSheet(`<div class="sheet-head"><h2>📁 ${esc(r.titel)}</h2><button class="x" onclick="schliesseSheet()">✕</button></div>
-    <p class="meta">${r.land ? flagge(r.land) + " " + esc(landName(r.land)) + " · " : ""}${esc(r.von)} – ${esc(r.bis)} · ${fs.length} Fotos</p>
+    <p class="meta">${r.land ? flagge(r.land) + " " + esc(landName(r.land)) + " · " : ""}${esc(zeitraum(r))} · ${fs.length} Fotos</p>
     <div class="galerie" id="o-galerie">${html || ""}</div>${fs.length ? "" : `<p class="hint">Noch keine Fotos in dieser Reise.</p>`}
     <label class="btn">📷 Fotos hinzufügen<input type="file" accept="image/*" multiple hidden id="in-ordnerfotos"></label>
     <div class="row"><button onclick="zeigeReise('${id}')">Reise-Details & Antworten</button></div>`);
@@ -394,6 +394,7 @@ function zeichneWunsch() {
 document.querySelectorAll("#wseg button").forEach((b) => (b.onclick = () => { wunschFilter = b.dataset.w; zeichneWunsch(); }));
 
 // ---------- Reisen ----------
+const zeitraum = (r) => (r.von ? `${r.von} – ${r.bis}` : "Termin offen");
 function tageZwischen(von, bis) {
   const t = [], d = new Date(von), e = new Date(bis);
   while (d <= e && t.length < 120) { t.push(d.toISOString().slice(0, 10)); d.setDate(d.getDate() + 1); }
@@ -402,7 +403,7 @@ function tageZwischen(von, bis) {
 function zeichneReisen() {
   $("#reise-liste").innerHTML = reisen.sort((a, b) => (b.von || "").localeCompare(a.von || "")).map((r) => {
     const n = r.tage.reduce((s, t) => s + t.orte.length, 0);
-    return `<div class="item" onclick="zeigeReise('${r.id}')"><span>🧳</span><div><b>${esc(r.titel)}</b><small>${esc(r.von)} – ${esc(r.bis)} · ${n} Orte</small></div></div>`;
+    return `<div class="item" onclick="zeigeReise('${r.id}')"><span>🧳</span><div><b>${esc(r.titel)}</b><small>${esc(zeitraum(r))} · ${n} Orte</small></div></div>`;
   }).join("") || "<p class='hint'>Noch keine Reise. Lege eine an und füge Wunschorte zu den Tagen hinzu.</p>";
 }
 $("#b-neue-reise").onclick = () => bearbeiteReise({});
@@ -491,7 +492,7 @@ async function zeigeReise(id) {
   const wunsch = orte.filter((o) => o.status !== "verworfen").sort((a, b) => a.name.localeCompare(b.name));
   oeffneSheet(`
     <div class="sheet-head"><h2>${esc(r.titel)}</h2><button class="x" onclick="schliesseSheet()">✕</button></div>
-    <p class="meta">${r.land ? flagge(r.land) + " " + esc(landName(r.land)) + " · " : ""}${esc(r.von)} – ${esc(r.bis)}${r.sterne ? " · " + "★".repeat(r.sterne) : ""}</p>${r.notiz ? `<p>${esc(r.notiz)}</p>` : ""}
+    <p class="meta">${r.land ? flagge(r.land) + " " + esc(landName(r.land)) + " · " : ""}${esc(zeitraum(r))}${r.sterne ? " · " + "★".repeat(r.sterne) : ""}</p>${r.notiz ? `<p>${esc(r.notiz)}</p>` : ""}
     ${antworten}
     <h3>Fotos (${rf.length})</h3><div class="galerie" id="r-galerie">${fotoHtml}</div>
     <label class="btn">📷 Fotos hinzufügen<input type="file" accept="image/*" multiple hidden id="in-reisefotos"></label>
@@ -600,7 +601,7 @@ async function lade() {
   for (const r of vr?.reisen || []) {
     if (reisen.some((x) => x.id === r.id) || JSON.parse(localStorage.getItem("geloescht") || "{}")["reisen:" + r.id]) continue;
     const { wunschLaender, ...rec } = r; await DB.put("reisen", rec);
-    for (const c of wunschLaender || [r.land]) if (c && r.von > new Date().toISOString().slice(0, 10) && !statusMap()[c]) { await DB.put("laender", { code: c, status: "wunsch" }); laenderDaten = await DB.all("laender"); }
+    for (const c of wunschLaender || [r.land]) if (c && (!r.von || r.von > new Date().toISOString().slice(0, 10)) && !statusMap()[c]) { await DB.put("laender", { code: c, status: "wunsch" }); laenderDaten = await DB.all("laender"); }
   }
   await lade();
   await raeumeFotoOrteAuf();

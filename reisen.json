@@ -86,6 +86,22 @@
    ]
   },
   {
+   "id": "vault:Baltikum Rundreise",
+   "titel": "Baltikum Rundreise",
+   "land": "LT",
+   "wunschLaender": [
+    "LT",
+    "LV",
+    "EE"
+   ],
+   "von": "",
+   "bis": "",
+   "notiz": "",
+   "fragen": {},
+   "sterne": 0,
+   "tage": []
+  },
+  {
    "id": "vault:Georgien Armenien 2027",
    "titel": "Georgien Armenien 2027",
    "land": "GE",
