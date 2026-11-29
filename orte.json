@@ -61,6 +61,21 @@
    "geprueft": false
   },
   {
+   "id": "vault:Bahnwerk Istvántelek",
+   "name": "Bahnwerk Istvántelek",
+   "land": "Ungarn",
+   "region": "Budapest",
+   "typ": "Lost Place/Bahn",
+   "lat": 47.56,
+   "lon": 19.1,
+   "status": "idee",
+   "prio": 1,
+   "link": "https://youtu.be/xPPh-3ranoI?t=129",
+   "quelle": "Beyond the Point – Budapest's Abandoned World Heritage",
+   "notiz": "Bahnwerk, gebaut ab 1902, teils verlassen. Dampflok mit rotem Sowjetstern („Büffel“), alte deutsche Güterwagen (möglicherweise Deportationswagen), Wassertürme. Natur holt sich die Hallen zurück.",
+   "geprueft": false
+  },
+  {
    "id": "vault:Bank of Georgia (ehem. Ministerium für Straßenbau)",
    "name": "Bank of Georgia (ehem. Ministerium für Straßenbau)",
    "land": "Georgien",
@@ -226,6 +241,21 @@
    "geprueft": false
   },
   {
+   "id": "vault:Hafen Ushuaia",
+   "name": "Hafen Ushuaia",
+   "land": "Argentinien",
+   "region": "Feuerland",
+   "typ": "Hafen",
+   "lat": -54.807,
+   "lon": -68.302,
+   "status": "geplant",
+   "prio": 1,
+   "link": "",
+   "quelle": "Antarktis 2028",
+   "notiz": "Ein- (13.02.2028) und Ausschiffung (27.02.2028) der MS Roald Amundsen. Transfer vom Flughafen Ushuaia zum Hafen ist inklusive.",
+   "geprueft": false
+  },
+  {
    "id": "vault:Hauptbahnhof – Elektrichka nach Rustavi",
    "name": "Hauptbahnhof – Elektrichka nach Rustavi",
    "land": "Georgien",
@@ -256,6 +286,21 @@
    "geprueft": false
   },
   {
+   "id": "vault:Hotel Emperador Buenos Aires",
+   "name": "Hotel Emperador Buenos Aires",
+   "land": "Argentinien",
+   "region": "Buenos Aires",
+   "typ": "Unterkunft",
+   "lat": -34.5937,
+   "lon": -58.3747,
+   "status": "geplant",
+   "prio": 1,
+   "link": "",
+   "quelle": "Antarktis 2028",
+   "notiz": "Hotel vor der Seereise, über HX gebucht. Zimmer Deluxe, 1 Nacht (Check-in 12.02.2028, Check-out 13.02.2028). Hier sitzt der HX Hospitality Desk mit den Einschiffungsdetails.",
+   "geprueft": false
+  },
+  {
    "id": "vault:Industrietal - Bahngleise - Sicherheitsnetz",
    "name": "Industrietal - Bahngleise - Sicherheitsnetz",
    "land": "Georgien",
@@ -283,6 +328,21 @@
    "link": "https://youtu.be/ov4JyVrbnL4?t=888",
    "quelle": "tjarchitecture – Tbilisi Cyberpunk",
    "notiz": "Nähe Metro Technische Universität – Koordinate prüfen",
+   "geprueft": false
+  },
+  {
+   "id": "vault:Kraftwerk Kelenföld (Art-déco-Kontrollraum)",
+   "name": "Kraftwerk Kelenföld (Art-déco-Kontrollraum)",
+   "land": "Ungarn",
+   "region": "Budapest",
+   "typ": "Lost Place/Industrie",
+   "lat": 47.46,
+   "lon": 19.06,
+   "status": "idee",
+   "prio": 1,
+   "link": "https://youtu.be/xPPh-3ranoI?t=695",
+   "quelle": "Beyond the Point – Budapest's Abandoned World Heritage",
+   "notiz": "Kraftwerk von 1914, Kontrollraum aus den späten 1920ern im Art-déco-Stil mit Glasdecke, darin ein Luftschutzraum.",
    "geprueft": false
   },
   {

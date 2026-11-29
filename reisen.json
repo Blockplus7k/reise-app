@@ -1,0 +1,86 @@
+{
+ "reisen": [
+  {
+   "id": "vault:Antarktis 2028",
+   "titel": "Antarktis 2028",
+   "land": "AQ",
+   "von": "2028-02-12",
+   "bis": "2028-02-27",
+   "notiz": "",
+   "fragen": {},
+   "sterne": 0,
+   "tage": [
+    {
+     "datum": "2028-02-12",
+     "orte": [
+      "vault:Hotel Emperador Buenos Aires"
+     ]
+    },
+    {
+     "datum": "2028-02-13",
+     "orte": [
+      "vault:Hafen Ushuaia"
+     ]
+    },
+    {
+     "datum": "2028-02-14",
+     "orte": []
+    },
+    {
+     "datum": "2028-02-15",
+     "orte": []
+    },
+    {
+     "datum": "2028-02-16",
+     "orte": []
+    },
+    {
+     "datum": "2028-02-17",
+     "orte": []
+    },
+    {
+     "datum": "2028-02-18",
+     "orte": []
+    },
+    {
+     "datum": "2028-02-19",
+     "orte": []
+    },
+    {
+     "datum": "2028-02-20",
+     "orte": []
+    },
+    {
+     "datum": "2028-02-21",
+     "orte": []
+    },
+    {
+     "datum": "2028-02-22",
+     "orte": []
+    },
+    {
+     "datum": "2028-02-23",
+     "orte": []
+    },
+    {
+     "datum": "2028-02-24",
+     "orte": []
+    },
+    {
+     "datum": "2028-02-25",
+     "orte": []
+    },
+    {
+     "datum": "2028-02-26",
+     "orte": []
+    },
+    {
+     "datum": "2028-02-27",
+     "orte": [
+      "vault:Hafen Ushuaia"
+     ]
+    }
+   ]
+  }
+ ]
+}
