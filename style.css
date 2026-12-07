@@ -146,3 +146,13 @@ nav button span{font-size:10px}
 .foto-pin{position:relative;width:46px;height:46px;border-radius:50%;border:3px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.4);background:#f59e0b}
 .foto-pin img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
 .foto-pin i{position:absolute;right:-2px;bottom:-2px;min-width:18px;height:18px;border-radius:9px;background:#f59e0b;color:#111;font:700 11px/18px system-ui;text-align:center;font-style:normal;padding:0 3px;border:2px solid #fff}
+
+/* Aufklappbare Projekt-Ordner */
+.map-top select{min-width:0;text-overflow:ellipsis}
+.ordner-auf{margin:8px 0}
+.ordner-auf summary{display:flex;gap:12px;align-items:center;background:var(--card);border-radius:12px;padding:14px 12px;cursor:pointer;list-style:none}
+.ordner-auf summary::-webkit-details-marker{display:none}
+.ordner-auf summary small{margin-left:auto;color:var(--muted);white-space:nowrap}
+.ordner-auf summary::after{content:"▾";color:var(--muted);transition:transform .2s}
+.ordner-auf[open] summary::after{transform:rotate(180deg)}
+.ordner-auf>.small{margin:8px 0 2px}

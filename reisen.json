@@ -174,6 +174,22 @@
    "fragen": {},
    "sterne": 0,
    "tage": []
+  },
+  {
+   "id": "vault:Südostasien 2027",
+   "titel": "Südostasien 2027",
+   "land": "VN",
+   "wunschLaender": [
+    "VN",
+    "KH",
+    "TH"
+   ],
+   "von": "",
+   "bis": "",
+   "notiz": "",
+   "fragen": {},
+   "sterne": 0,
+   "tage": []
   }
  ]
 }

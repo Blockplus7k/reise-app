@@ -36,7 +36,7 @@ const markerVon = {};
 let leisteUrls = [];
 function reiseFotos(r, alle) { return alle.filter((f) => f.reiseId === r.id || (f.ortId && r.tage.some((t) => t.orte.includes(f.ortId)))); }
 function zeichneLeiste(liste) {
-  const rs = reisen.filter((r) => !landFilter || r.land === landFilter).sort((a, b) => (b.von || "").localeCompare(a.von || ""));
+  const rs = reisen.filter((r) => !landFilter || reiseLaender(r).includes(landFilter)).sort((a, b) => (b.von || "").localeCompare(a.von || ""));
   $("#leiste").innerHTML = rs.map((r) => `<li data-r="${r.id}" class="ordner"><a href="#" onclick="return zeigeOrdner('${r.id}')">
       <span class="leer" data-rbild="${r.id}">${r.land ? flagge(r.land) : "🧳"}</span><span><strong>📁 ${esc(r.titel)}</strong>
       <small data-ranz="${r.id}">${esc((r.von || "").slice(0, 4))} · Reise</small></span></a></li>`).join("") +
@@ -94,8 +94,10 @@ async function reiseMenue(id) {
       <button onclick="zeigeOrdner('${id}')"><span>🖼️</span><b>Alle Fotos</b><small>${fs.length} Fotos</small></button>
       <button onclick="zeigeReiseOrte('${id}')" ${gruppen.length ? "" : "disabled"}><span>📍</span><b>Nach Orten</b><small>${gruppen.length} Orte auf der Karte${ohne ? ` · ${ohne} ohne Standort` : ""}</small></button>
     </div>
-    <div class="row"><button onclick="zeigeReise('${id}')">Reise-Details & Antworten</button></div>`);
+    ${ordnerKnopf(id)}<div class="row"><button onclick="zeigeReise('${id}')">Reise-Details & Antworten</button></div>`);
 }
+const ordnerAnzahl = (id) => offeneOrte().filter((o) => ordnerVon(o) === "r:" + id).length;
+const ordnerKnopf = (id) => { const n = ordnerAnzahl(id); return n ? `<div class="row"><button onclick="waehleOrdner('r:${id}')">📍 ${n} Wunschorte auf der Karte</button></div>` : ""; };
 // Orts-Pins einer Reise – erst sichtbar, nachdem man den Reise-Pin geöffnet hat
 const ortNamen = {};
 async function zeigeReiseOrte(id) {
@@ -167,6 +169,7 @@ async function zeigeOrdner(id) {
     <p class="meta">${r.land ? flagge(r.land) + " " + esc(landName(r.land)) + " · " : ""}${esc(zeitraum(r))} · ${fs.length} Fotos</p>
     <div class="galerie" id="o-galerie">${html || ""}</div>${fs.length ? "" : `<p class="hint">Noch keine Fotos in dieser Reise.</p>`}
     <label class="btn">📷 Fotos hinzufügen<input type="file" accept="image/*" multiple hidden id="in-ordnerfotos"></label>
+    ${ordnerKnopf(id)}
     <div class="row"><button onclick="zeigeReise('${id}')">Reise-Details & Antworten</button></div>`);
   $("#in-ordnerfotos").onchange = async (e) => { const files = [...e.target.files]; e.target.value = ""; await importiereFotos(files, id); zeigeOrdner(id); };
   $("#o-galerie").onclick = (e) => { const f = fs.find((x) => x.id === e.target.dataset.f); if (!f) return;
@@ -189,10 +192,51 @@ function waehle(id) {
   return false;
 }
 
+// ---------- Projekt-Ordner ----------
+// Jeder noch nicht besuchte Ort gehört automatisch zu einem Ordner: Reise mit dem Ort in einem Tag → Reise ins Land → sonst das Land.
+// Auf der Karte erscheinen diese Orte erst, wenn ihr Ordner gewählt ist. Neue Reisen/Projekte brauchen dafür nichts Extra.
+let offenerOrdner = "";
+let vaultLaender = {}; // Reise-ID → alle Länder der Reise (aus reisen.json, z. B. Georgien + Armenien)
+const reiseLaender = (r) => [...new Set([r.land, ...(vaultLaender[r.id] || [])])].filter(Boolean);
+function ordnerVon(o) {
+  const inTag = reisen.find((r) => r.tage.some((t) => t.orte.includes(o.id)));
+  if (inTag) return "r:" + inTag.id;
+  const c = isoVonName(o.land), heute = new Date().toISOString().slice(0, 10);
+  const ziele = c ? reisen.filter((r) => reiseLaender(r).includes(c)).sort((a, b) => (a.von || "9999").localeCompare(b.von || "9999") || a.titel.localeCompare(b.titel)) : [];
+  const r = ziele.find((x) => !x.bis || x.bis >= heute) || ziele.find((x) => x.id.startsWith("vault:"));
+  return r ? "r:" + r.id : "l:" + (o.land || "Ohne Land");
+}
+// Ordner mit ihren offenen Orten, alphabetisch
+function ordnerListe(liste) {
+  const m = new Map();
+  for (const o of liste) { const k = ordnerVon(o); if (!m.has(k)) {
+      const r = k.startsWith("r:") && reisen.find((x) => x.id === k.slice(2));
+      const c = r ? r.land : isoVonName(o.land);
+      m.set(k, { key: k, name: r ? r.titel : k.slice(2), icon: c ? flagge(c) : "📁", orte: [] }); }
+    m.get(k).orte.push(o); }
+  return [...m.values()].sort((a, b) => a.name.localeCompare(b.name, "de"));
+}
+const offeneOrte = () => orte.filter((o) => o.status !== "besucht");
+function fuelleOrdnerWahl() {
+  const l = ordnerListe(offeneOrte());
+  if (offenerOrdner && !l.some((g) => g.key === offenerOrdner)) offenerOrdner = "";
+  $("#f-ordner").innerHTML = `<option value="">📁 ${offenerOrdner ? "Schließen" : "Ordner"}</option>` +
+    l.map((g) => `<option value="${esc(g.key)}">${g.icon} ${esc(g.name)} (${g.orte.length})</option>`).join("");
+  $("#f-ordner").value = offenerOrdner;
+}
+function waehleOrdner(key) {
+  offenerOrdner = key; landFilter = ""; $("#b-laenderwahl").textContent = "🌍 Alle Länder ▾";
+  reiseOrteAus(); routeAus(); schliesseSheet(); wechsle("karte"); zeichneKarte();
+  const pts = key ? offeneOrte().filter((o) => ordnerVon(o) === key).map((o) => [o.lat, o.lon]) : [];
+  map.invalidateSize();
+  if (pts.length) map.fitBounds(pts, { padding: [50, 50], maxZoom: 12 }); else map.setView([35, 10], 2);
+}
+
 function zeichneKarte() {
   cluster.clearLayers();
-  const fs = $("#f-status").value, fl = landFilter;
-  const sicht = orte.filter((o) => (!fs || o.status === fs) && (!fl || isoVonName(o.land) === fl))
+  fuelleOrdnerWahl();
+  const fl = landFilter;
+  const sicht = orte.filter((o) => (o.status === "besucht" ? !offenerOrdner || ordnerVon(o) === offenerOrdner : ordnerVon(o) === offenerOrdner) && (!fl || isoVonName(o.land) === fl))
     .sort((a, b) => (a.status === "besucht" ? 0 : 1) - (b.status === "besucht" ? 0 : 1) || a.land.localeCompare(b.land) || a.name.localeCompare(b.name));
   for (const k in markerVon) delete markerVon[k];
   for (const o of sicht) {
@@ -201,7 +245,7 @@ function zeichneKarte() {
   }
   zeichneLeiste(sicht);
 }
-$("#f-status").onchange = zeichneKarte;
+$("#f-ordner").onchange = (e) => waehleOrdner(e.target.value);
 
 // Langes Drücken / Rechtsklick = neuer Ort
 map.on("contextmenu", (e) => bearbeiteOrt({ lat: e.latlng.lat, lon: e.latlng.lng }));
@@ -293,7 +337,9 @@ function bearbeiteOrt(o) {
     e.preventDefault();
     const d = Object.fromEntries(new FormData(e.target));
     const rec = { ...o, ...d, lat: +d.lat, lon: +d.lon, prio: +d.prio, id: o.id || uid() };
-    await DB.put("orte", rec); await lade(); zeigeOrt(rec.id);
+    await DB.put("orte", rec);
+    if (neu && rec.status !== "besucht") { orte.push(rec); offenerOrdner = ordnerVon(rec); landFilter = ""; $("#b-laenderwahl").textContent = "🌍 Alle Länder ▾"; }
+    await lade(); zeigeOrt(rec.id);
   };
   if (!neu) $("#b-del").onclick = async () => {
     if (!confirm(`„${o.name}“ und seine Fotos löschen?`)) return;
@@ -380,17 +426,28 @@ function zeichneWunsch() {
   document.querySelectorAll("#wseg button").forEach((b) => { b.textContent = knoepfe[b.dataset.w]; b.classList.toggle("on", b.dataset.w === wunschFilter); });
   const w = alle.filter((o) => wunschFilter === "alle" || (wunschFilter === "geplant") === istGeplant(o))
     .sort((a, b) => a.land.localeCompare(b.land) || a.prio - b.prio || a.name.localeCompare(b.name));
-  let land = null, h = "";
-  for (const o of w) {
-    if (o.land !== land) { land = o.land; h += `<h3>${esc(land || "Ohne Land")}</h3>`; }
-    const g = istGeplant(o);
-    const reise = reisen.find((r) => r.tage.some((t) => t.orte.includes(o.id)));
-    h += `<div class="item" onclick="zeigeOrt('${o.id}')"><span class="dot" style="background:${g ? FARBE.geplant : FARBE.idee}"></span>
-      <div><b>${esc(o.name)}</b><small>${esc([o.typ, o.region, "Prio " + o.prio].filter(Boolean).join(" · "))}${reise ? ` · 🧳 ${esc(reise.titel)}` : ""}</small></div>
-      <span class="tag-status ${g ? "g" : ""}">${g ? "geplant" : "offen"}</span></div>`;
+  const offen = new Set([...document.querySelectorAll("#wunsch-liste details[open]")].map((d) => d.dataset.k));
+  let h = "";
+  for (const g of ordnerListe(w)) {
+    const mehrere = new Set(g.orte.map((o) => o.land)).size > 1;
+    let land = null;
+    h += `<details class="ordner-auf" data-k="${esc(g.key)}" ${offen.has(g.key) ? "open" : ""}><summary><span>${g.icon}</span><b>${esc(g.name)}</b><small>${g.orte.length} ${g.orte.length === 1 ? "Ort" : "Orte"}</small></summary>
+      <button class="small" data-karte="${esc(g.key)}">🗺️ Auf Karte zeigen</button>`;
+    for (const o of g.orte) {
+      if (mehrere && o.land !== land) { land = o.land; h += `<h3>${esc(land || "Ohne Land")}</h3>`; }
+      const gp = istGeplant(o);
+      h += `<div class="item" data-ort="${esc(o.id)}"><span class="dot" style="background:${gp ? FARBE.geplant : FARBE.idee}"></span>
+        <div><b>${esc(o.name)}</b><small>${esc([o.typ, o.region, "Prio " + o.prio].filter(Boolean).join(" · "))}</small></div>
+        <span class="tag-status ${gp ? "g" : ""}">${gp ? "geplant" : "offen"}</span></div>`;
+    }
+    h += "</details>";
   }
   $("#wunsch-liste").innerHTML = h || `<p class='hint'>${wunschFilter === "geplant" ? "Noch nichts geplant – füge Wunschorte einer Reise hinzu." : "Keine Wunschorte."}</p>`;
 }
+$("#wunsch-liste").onclick = (e) => {
+  const k = e.target.closest("[data-karte]"), o = e.target.closest("[data-ort]");
+  if (k) waehleOrdner(k.dataset.karte); else if (o) zeigeOrt(o.dataset.ort);
+};
 document.querySelectorAll("#wseg button").forEach((b) => (b.onclick = () => { wunschFilter = b.dataset.w; zeichneWunsch(); }));
 
 // ---------- Reisen ----------
@@ -402,7 +459,7 @@ function tageZwischen(von, bis) {
 }
 function zeichneReisen() {
   $("#reise-liste").innerHTML = reisen.sort((a, b) => (b.von || "").localeCompare(a.von || "")).map((r) => {
-    const n = r.tage.reduce((s, t) => s + t.orte.length, 0);
+    const n = r.tage.reduce((s, t) => s + t.orte.length, 0) || ordnerAnzahl(r.id);
     return `<div class="item" onclick="zeigeReise('${r.id}')"><span>🧳</span><div><b>${esc(r.titel)}</b><small>${esc(zeitraum(r))} · ${n} Orte</small></div></div>`;
   }).join("") || "<p class='hint'>Noch keine Reise. Lege eine an und füge Wunschorte zu den Tagen hinzu.</p>";
 }
@@ -598,6 +655,7 @@ async function lade() {
   }
   // Mitgelieferte Reisen aus dem Vault (reisen.json) einmalig übernehmen; künftiges Land als Wunsch markieren
   const vr = await fetch("reisen.json").then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  for (const r of vr?.reisen || []) vaultLaender[r.id] = r.wunschLaender;
   for (const r of vr?.reisen || []) {
     if (reisen.some((x) => x.id === r.id) || JSON.parse(localStorage.getItem("geloescht") || "{}")["reisen:" + r.id]) continue;
     const { wunschLaender, ...rec } = r; await DB.put("reisen", rec);

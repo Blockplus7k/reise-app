@@ -127,7 +127,7 @@ function grenzenVon(c) {
 function zeigeLandAufKarte(c) { const b = grenzenVon(c); if (b) map.fitBounds(b, { padding: [20, 20], maxZoom: 9 }); }
 function zoomeLand(c) {
   const f = welt.features.find((x) => x.properties.iso === c);
-  landFilter = c; schliesseSheet(); zeichneKarte();
+  landFilter = c; offenerOrdner = ""; schliesseSheet(); zeichneKarte();
   $("#b-laenderwahl").textContent = `${flagge(c)} ${landName(c)} ▾`;
   if (!f) return;
   // Bei Ländern mit Überseegebieten auf den größten Teil zoomen
@@ -138,7 +138,7 @@ function zoomeLand(c) {
   else map.fitBounds(L.geoJSON(f).getBounds(), { padding: [20, 20], maxZoom: 9 });
 }
 function alleLaender() {
-  landFilter = ""; schliesseSheet(); zeichneKarte(); $("#b-laenderwahl").textContent = "🌍 Alle Länder ▾"; map.setView([35, 10], 2);
+  landFilter = ""; offenerOrdner = ""; schliesseSheet(); zeichneKarte(); $("#b-laenderwahl").textContent = "🌍 Alle Länder ▾"; map.setView([35, 10], 2);
 }
 // Aufklapp-Menü: alle Länder des Reiters mit Bild, gruppiert nach Kontinent
 function landKachel(c, m) {
@@ -182,8 +182,8 @@ function landSheet(c) {
     <p class="meta">${esc(landInfo[c]?.k || "")}${UN_SET.has(c) ? " · UN-Mitglied" : " · zählt nicht zu den 195"}${s ? ` · aktuell: ${LNAME[s]}` : ""}</p>
     <div class="row">${["besucht", "gelebt", "wunsch"].map((x) => `<button onclick="setzeLand('${c}','${x}')" style="${s === x ? `background:${LFARBE[x]};color:#111;border:0` : ""}">${LNAME[x]}</button>`).join("")}</div>
     <div class="row"><button onclick="zoomeLand('${c}')">🗺️ Auf Karte zeigen</button>${s ? `<button onclick="setzeLand('${c}','keins')">Entfernen</button>` : ""}</div>
-    ${reisen.filter((r) => r.land === c).map((r) => `<div class="item" onclick="zeigeOrdner('${r.id}')"><span>📁</span><div><b>${esc(r.titel)}</b><small>${esc(r.von || "")} – ${esc(r.bis || "")}</small></div></div>`).join("")}
-    ${orteHier.length ? `<h3>Orte (${orteHier.length})</h3>` + orteHier.map((o) => `<div class="item" onclick="zeigeOrt('${o.id}')"><span class="dot" style="background:${FARBE[o.status]}"></span><div><b>${esc(o.name)}</b><small>${esc(o.status)}</small></div></div>`).join("") : ""}`);
+    ${reisen.filter((r) => reiseLaender(r).includes(c)).map((r) => `<div class="item" onclick="zeigeOrdner('${r.id}')"><span>📁</span><div><b>${esc(r.titel)}</b><small>${esc(zeitraum(r))}</small></div></div>`).join("")}
+    ${orteHier.length ? `<details class="ordner-auf"><summary><span>📍</span><b>Orte</b><small>${orteHier.length}</small></summary>` + orteHier.map((o) => `<div class="item" onclick="zeigeOrt(this.dataset.ort)" data-ort="${esc(o.id)}"><span class="dot" style="background:${FARBE[o.status]}"></span><div><b>${esc(o.name)}</b><small>${esc(o.status)}</small></div></div>`).join("") + "</details>" : ""}`);
 }
 // Land hinzufügen: bereits eingetragene Länder werden markiert und nur bearbeitet, nie doppelt angelegt
 function landSuche() {
@@ -206,6 +206,6 @@ document.querySelectorAll("#seg button").forEach((b) => (b.onclick = () => {
   laenderDaten = await DB.all("laender");
   if (!laenderDaten.length) { for (const c of START_BEREIST) await DB.putRaw("laender", { code: c, status: "besucht", geaendert: 0 }); laenderDaten = await DB.all("laender"); }
   zeichneLaender();
-  zeichneKarte(); // Reise-Pins brauchen die Landesmitten
+  zeichneKarte(); zeichneWunsch(); zeichneReisen(); // Reise-Pins und Ordner brauchen die Länderdaten
   setTimeout(() => laenderAusFotos(), 2500); // rückwirkend: Länder aus vorhandenen Reise-Fotos eintragen
 })();
