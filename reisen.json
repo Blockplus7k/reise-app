@@ -160,6 +160,20 @@
      "orte": []
     }
    ]
+  },
+  {
+   "id": "vault:Iron Ore Train Mauretanien",
+   "titel": "Iron Ore Train Mauretanien",
+   "land": "MR",
+   "wunschLaender": [
+    "MR"
+   ],
+   "von": "",
+   "bis": "",
+   "notiz": "",
+   "fragen": {},
+   "sterne": 0,
+   "tage": []
   }
  ]
 }

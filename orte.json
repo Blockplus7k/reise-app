@@ -1274,6 +1274,66 @@
    "quelle": "tjarchitecture – Georgia Road Trip (Lost Places)",
    "notiz": "Koordinate grob",
    "geprueft": false
+  },
+  {
+   "id": "vault:Bahnhof Nouadhibou (Iron Ore Train)",
+   "name": "Bahnhof Nouadhibou (Iron Ore Train)",
+   "land": "Mauretanien",
+   "region": "Dakhlet Nouadhibou",
+   "typ": "Bahn",
+   "lat": 21.00727,
+   "lon": -17.03187,
+   "status": "idee",
+   "prio": 1,
+   "link": "",
+   "quelle": "Iron Ore Train – Recherche 2026-12",
+   "notiz": "Personenbahnhof und Endpunkt des Erzzugs am Atlantik. Start für die Fahrt im Personenwaggon Richtung Choum und Zouérat.",
+   "geprueft": true
+  },
+  {
+   "id": "vault:Ben Amira (Monolith)",
+   "name": "Ben Amira (Monolith)",
+   "land": "Mauretanien",
+   "region": "Adrar",
+   "typ": "Natur",
+   "lat": 21.23003,
+   "lon": -13.66437,
+   "status": "idee",
+   "prio": 2,
+   "link": "",
+   "quelle": "Iron Ore Train – Recherche 2026-12",
+   "notiz": "Riesiger Granitmonolith nahe der Bahnlinie, daneben Ben Aïcha mit Steinskulpturen. Möglicher Platz, um den Zug in der Wüste zu filmen. Besteigen ist laut einem Blog verboten.",
+   "geprueft": true
+  },
+  {
+   "id": "vault:Choum (Iron Ore Train)",
+   "name": "Choum (Iron Ore Train)",
+   "land": "Mauretanien",
+   "region": "Adrar",
+   "typ": "Bahn",
+   "lat": 21.29868,
+   "lon": -13.0672,
+   "status": "idee",
+   "prio": 1,
+   "link": "",
+   "quelle": "Iron Ore Train – Recherche 2026-12",
+   "notiz": "Kleiner Ort an der Strecke mit kurzem Halt des Erzzugs. Umstieg Richtung Atar und Chinguetti. Koordinate ist der Ort, nicht der genaue Haltepunkt.",
+   "geprueft": true
+  },
+  {
+   "id": "vault:Zouérat (Erzmine)",
+   "name": "Zouérat (Erzmine)",
+   "land": "Mauretanien",
+   "region": "Tiris Zemmour",
+   "typ": "Industrie",
+   "lat": 22.74021,
+   "lon": -12.46649,
+   "status": "idee",
+   "prio": 2,
+   "link": "",
+   "quelle": "Iron Ore Train – Recherche 2026-12",
+   "notiz": "Bergbaustadt und Startpunkt der beladenen Züge. Minenbesichtigung ist Teil der Reise mit dem Touristenzug. Nördlich der Stadt wird von Reisen dringend abgeraten. Koordinate ist die Stadt, nicht die Mine.",
+   "geprueft": true
   }
  ]
 }
