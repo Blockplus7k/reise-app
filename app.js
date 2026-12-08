@@ -656,6 +656,15 @@ async function lade() {
   // Mitgelieferte Reisen aus dem Vault (reisen.json) einmalig übernehmen; künftiges Land als Wunsch markieren
   const vr = await fetch("reisen.json").then((r) => (r.ok ? r.json() : null)).catch(() => null);
   for (const r of vr?.reisen || []) vaultLaender[r.id] = r.wunschLaender;
+  // Termin verschoben: alter mitgelieferter Termin → neuer aus reisen.json. Nur wenn auf dem Gerät noch genau der alte steht;
+  // Orte bleiben an ihrem Reisetag (Tag 1 → Tag 1). geaendert nur +1, damit neuere Änderungen aus der Cloud weiter gewinnen.
+  const ALTER_TERMIN = { "vault:Georgien Armenien 2027": ["2027-05-05", "2027-05-15"] };
+  for (const r of vr?.reisen || []) {
+    const alt = reisen.find((x) => x.id === r.id), t = ALTER_TERMIN[r.id];
+    if (!alt || !t || alt.von !== t[0] || alt.bis !== t[1] || r.tage.length < alt.tage.length) continue;
+    await DB.putRaw("reisen", { ...alt, von: r.von, bis: r.bis, tage: r.tage.map((n, i) => ({ ...alt.tage[i], datum: n.datum, orte: alt.tage[i]?.orte || [] })), geaendert: (alt.geaendert || 0) + 1 });
+    window.planeSync?.();
+  }
   for (const r of vr?.reisen || []) {
     if (reisen.some((x) => x.id === r.id) || JSON.parse(localStorage.getItem("geloescht") || "{}")["reisen:" + r.id]) continue;
     const { wunschLaender, ...rec } = r; await DB.put("reisen", rec);

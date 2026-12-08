@@ -1,6 +1,6 @@
 // Offline: App-Dateien + Bibliotheken cachen, Kartenkacheln beim Ansehen merken
 // Bei jedem Update V hier UND die ?v=… in index.html erhöhen (sonst mischt der Browser alte und neue Dateien)
-const V = "21", APP = "reise-app-v" + V, FOTOS = "fotos-v1", TILES = "tiles-v1";
+const V = "22", APP = "reise-app-v" + V, FOTOS = "fotos-v1", TILES = "tiles-v1";
 const DATEIEN = ["./", "index.html", "app.js?v=" + V, "db.js?v=" + V, "style.css?v=" + V, "manifest.webmanifest", "icon-180.png", "laender.js?v=" + V, "sync.js?v=" + V, "welt.geojson", "web.json", "orte.json", "reisen.json",
   "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css", "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js",
   "https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css", "https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css",
